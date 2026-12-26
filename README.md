@@ -57,7 +57,7 @@ python3 -m pip install --user pipx
 python3 -m pipx ensurepath
 ```
 
-Restart your terminal after running `ensurepath` so the updated `PATH` takes effect.
+Restart your terminal (or restart VS Code if using its integrated terminal) so the updated `PATH` takes effect.
 
 ### 2. Clone and install whytho
 
@@ -67,9 +67,21 @@ cd WhyTho
 pipx install -e .
 ```
 
+If `pipx` is still not recognized on Windows after restarting your terminal, run it as a module instead:
+
+```powershell
+python -m pipx install -e .
+```
+
 ### 3. Add your API key
 
-Copy `.env.example` to `.env`:
+Copy `.env.example` to `.env` and add your Gemini API key:
+
+Windows (PowerShell / cmd):
+
+```powershell
+copy .env.example .env
+```
 
 macOS / Linux:
 
@@ -77,13 +89,7 @@ macOS / Linux:
 cp .env.example .env
 ```
 
-Windows:
-
-```powershell
-copy .env.example .env
-```
-
-Then add your Gemini API key to `.env`:
+Then open `.env` and set your key:
 
 ```text
 GEMINI_API_KEY=your_api_key_here
