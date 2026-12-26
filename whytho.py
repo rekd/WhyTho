@@ -47,7 +47,7 @@ if sys.argv[1] in ("run", "-r"):
             text=True,
         )
     except (FileNotFoundError, OSError) as e:
-        console.print(f"[red]Could not run command: {cmd} as{e}[/red]")
+        console.print(f"[red]Could not run command: {cmd} as {e}[/red]")
         sys.exit(1)
 
 
