@@ -12,25 +12,49 @@ An AI-powered CLI that explains terminal errors and suggests fixes without leavi
    pip install -r requirements.txt
    ```
 
-2. Create a `.env` file in the project root and add your [Groq](https://console.groq.com/) API key:
+2. Create a `.env` file in the project root and add your [Gemini](https://aistudio.google.com/) API key:
 
    ```env
-   GROQ_API_KEY=your_api_key_here
+   GEMINI_API_KEY=your_api_key_here
    ```
 
 ## Usage
 
-Pass the error message as an argument:
+Pass an error message as an argument:
 
 ```console
-$ python main.py "ModuleNotFoundError: No module named 'requests'"
-Received error: ModuleNotFoundError: No module named 'requests'
-Explanation: The requests package is not installed in your current environment.
-Command: pip install requests
-Reason: Installs the missing package into your Python environment.
+$ python whytho.py "ModuleNotFoundError: No module named 'requests'"
 ```
 
-If no terminal command can fix the error, the `Command:` line is omitted and the reason explains what to change in your code.
+whytho prints a panel containing the received error, an explanation of what broke, a suggested fix command (if one exists), and the reason it works:
+
+```console
+╭────────────────────── whytho ──────────────────────╮
+│ Received Error                                     │
+│ ModuleNotFoundError: No module named 'requests'    │
+│                                                    │
+│ Explanation                                        │
+│ The requests package is not installed.             │
+│                                                    │
+│ Command                                            │
+│ pip install requests                               │
+│                                                    │
+│ Reason                                             │
+│ Installs the missing package into your environment.│
+╰────────────────────────────────────────────────────╯
+```
+
+If the error requires a code edit instead of a command, the `Command` section is omitted and the reason explains what to change.
+
+### Run a command and explain failures
+
+Run a command through whytho with `run` (or `-r`). If the command fails, its error output is sent to whytho for an explanation:
+
+```console
+$ python whytho.py run python app.py
+```
+
+If the command succeeds, its output is printed and whytho exits with code 0.
 
 ## Roadmap
 
