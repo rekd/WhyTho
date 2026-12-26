@@ -5,14 +5,14 @@ from groq import Groq
 import json
 
 MODEL = "allam-2-7b"  #set the model to use for generating completions
-
+TEMPERATURE = 0.3  #set the temperature for the model's output
 
 PROMPT = """You are a terminal error explainer. Reply in English only.
 Respond with raw JSON only. Do not include markdown, code blocks, backticks, or any text outside the JSON object.
 
 Use these exact keys:
 - "explanation": One sentence explaining what broke.
-- "command": One terminal command to fix it, or null if no command can fix it (such as when source code must be edited).
+- "command": An exact, runnable terminal command (like "pip install requests"), or null. Never put English sentences or instructions here. If code must be edited, this MUST be null. RETURN NULL if no command is needed. OR GIVE A COMMAND THAT FIXES THE ISSUE. DO NOT GIVE INSTRUCTIONS OR EXPLANATIONS IN THIS FIELD.
 - "reason": One sentence explaining why the fix works or what to change in the code.
 
 Example when a command fixes it:
@@ -55,7 +55,7 @@ try:
             {"role": "user", "content": f"Please provide a solution for the following error: {error}"}
         ],
         model=MODEL,
-        temperature=0.2
+        temperature=TEMPERATURE
 )
 
     raw_output = fix.choices[0].message.content     #get the raw output from the model
@@ -67,10 +67,14 @@ except Exception as e:
 try:
     json_output = json.loads(raw_output)     #parse the JSON output from the model
 
-    print(f"Explanation: {json_output['explanation']}")
-    print(f"Command: {json_output['command']}")
-    print(f"Reason: {json_output['reason']}")
-    
+    explanation = json_output.get("explanation")
+    command = json_output.get("command")
+    reason = json_output.get("reason")
+    print(f"Explanation: {explanation}")
+    if command and str(command).lower() != "null":
+        print(f"Command: {command}")
+    print(f"Reason: {reason}")
+
 except json.JSONDecodeError:
     print("Failed to parse JSON output from the model.")
     print(f"Raw output: {raw_output}")
