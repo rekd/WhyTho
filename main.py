@@ -4,6 +4,10 @@ import os
 import json
 from google import genai
 from google.genai import types
+from rich import print
+from rich.console import Console
+
+console = Console()
 
 MODEL = "gemini-3.5-flash-lite"  #set the model to use for generating completions
 TEMPERATURE = 0.3  #set the temperature for the model's output
@@ -48,23 +52,27 @@ if os.getenv("GEMINI_API_KEY") == None:       #get the GEMINI API KEY from the e
 client = genai.Client()  #initialize the GEMINI client with the API key
 
 
+with console.status("[cyan]Generating fix...[/cyan]"):
+    try:
+        fix = client.models.generate_content(
+        model=MODEL,
+            contents=f"Please provide a solution for the following error: {error}",
+            config=types.GenerateContentConfig(
+                system_instruction=PROMPT,
+                temperature=TEMPERATURE,
+                response_mime_type="application/json",
+            ),
+    )
 
-try:
-    fix = client.models.generate_content(
-    model=MODEL,
-        contents=f"Please provide a solution for the following error: {error}",
-        config=types.GenerateContentConfig(
-            system_instruction=PROMPT,
-            temperature=TEMPERATURE,
-            response_mime_type="application/json",
-        ),
-)
+        raw_output = fix.text     #get the raw output from the model
 
-    raw_output = fix.text     #get the raw output from the model
+        if not raw_output:      #check if the model returned an empty response
+            print("Model returned an empty response.")
+            sys.exit(1)
 
-except Exception as e:
-    print(f"An error occurred: {e}")
-    sys.exit(1)
+    except Exception as e:
+        print(f"An error occurred: {e}")
+        sys.exit(1)
 
 try:
     json_output = json.loads(raw_output)     #parse the JSON output from the model
