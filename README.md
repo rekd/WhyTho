@@ -117,6 +117,7 @@ whytho "ModuleNotFoundError: No module named 'requests'"
 - [x] Suggest commands to fix errors
 - [x] Execute suggested commands with confirmation
 - [ ] Shell integration
+- [ ] Add a local error dictionary and check errors against it first, falling back to the LLM only when no match is found
 
 ## Built with
 
