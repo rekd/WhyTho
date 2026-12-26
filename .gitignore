@@ -3,3 +3,4 @@
 __pycache__/
 sources.md
 test_scripts/
+.vscode/
