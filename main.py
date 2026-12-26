@@ -4,13 +4,13 @@ import os
 import json
 from google import genai
 from google.genai import types
-from rich import print
 from rich.console import Console
 from rich.panel import Panel
+import subprocess
 
 console = Console()
 
-MODEL = "gemini-3.6-flash"  #set the model to use for generating completions
+MODEL = "gemini-3.5-flash-lite"  #set the model to use for generating completions
 TEMPERATURE = 0.3  #set the temperature for the model's output
 
 PROMPT = """You are a terminal error explainer. Reply in English only.
@@ -30,24 +30,27 @@ Example when code must be edited:
 
 #check if an error message is provided as a command-line argument
 if len(sys.argv) < 2:
-    print("Please provide an error message.")
+    console.print("[red]Please provide an error message.[/red]")
     sys.exit(1)     #exit 1 means failed execution, 0 means success
+
+
+
 
 #concatenate all command-line arguments into a single error message
 error = " ".join(sys.argv[1:]).strip()
 
 
 if not error:
-    print("Please provide an error message.")
+    console.print("[red]Please provide an error message.[/red]")
     sys.exit(1)
 
-print(f"Received error: {error}")
+# print(f"Received error: {error}")
 
 
 load_dotenv()  #load GEMINI API KEY from .env file
 
 if os.getenv("GEMINI_API_KEY") == None:       #get the GEMINI API KEY from the environment variables
-    print("GEMINI_API_KEY not found in environment variables. Please set it in the .env file.")
+    console.print("[red]GEMINI_API_KEY not found in environment variables. Please set it in the .env file.[/red]")
     sys.exit(1) 
 
 client = genai.Client()  #initialize the GEMINI client with the API key
@@ -62,17 +65,18 @@ with console.status("[cyan]Generating fix...[/cyan]"):
                 system_instruction=PROMPT,
                 temperature=TEMPERATURE,
                 response_mime_type="application/json",
+                #thinking_config=types.ThinkingConfig(thinking_budget=0),
             ),
     )
 
         raw_output = fix.text     #get the raw output from the model
 
         if not raw_output:      #check if the model returned an empty response
-            print("Model returned an empty response.")
+            console.print("[red]Model returned an empty response.[/red]")
             sys.exit(1)
 
     except Exception as e:
-        print(f"An error occurred: {e}")
+        console.print(f"[red]An error occurred: {e}[/red]")
         sys.exit(1)
 
 try:
@@ -87,32 +91,16 @@ try:
     # print(f"Reason: {reason}")
 
 except json.JSONDecodeError:
-    print("Failed to parse JSON output from the model.")
-    print(f"Raw output: {raw_output}")
+    console.print("[red]Failed to parse JSON output from the model.[/red]")
+    console.print(f"Raw output: {raw_output}")
     sys.exit(1)
 
+body = f"[bold red]Received Error[/bold red]\n{error}\n\n"
+body += f"[bold cyan]Explanation[/bold cyan]\n{explanation}\n\n"
+
 if command and str(command).lower() != "null":
-    body = (
-        "[bold red]Received Error[/bold red]\n"
-        f"{error}\n\n"
-        "[bold green]Explanation[/bold green]\n"
-        f"{explanation}\n\n"
-        "[bold green]Command[/bold green]\n"
-        f"{command}\n\n"
-        "[bold green]Reason[/bold green]\n"
-        f"{reason}"
-    )
+    body += f"[bold green]Command[/bold green]\n{command}\n\n"
 
-    console.print(Panel(body, title="monitor", border_style="cyan", padding=(1, 2)))
-body = (
-    "[bold red]Received Error[/bold red]\n"
-    f"{error}\n\n"
-    "[bold green]Explanation[/bold green]\n"
-    f"{explanation}\n\n"
-    "[bold green]Command[/bold green]\n"
-    f"{command}\n\n"
-    "[bold green]Reason[/bold green]\n"
-    f"{reason}"
-)
+body += f"[bold yellow]Reason[/bold yellow]\n{reason}"
 
-console.print(Panel(body, title="monitor", border_style="cyan", padding=(1, 2)))
+console.print(Panel(body, title="whytho", border_style="green", padding=(1, 1)))
