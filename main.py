@@ -1,10 +1,11 @@
 import sys
 from dotenv import load_dotenv
 import os
-from groq import Groq
 import json
+from google import genai
+from google.genai import types
 
-MODEL = "allam-2-7b"  #set the model to use for generating completions
+MODEL = "gemini-3.5-flash-lite"  #set the model to use for generating completions
 TEMPERATURE = 0.3  #set the temperature for the model's output
 
 PROMPT = """You are a terminal error explainer. Reply in English only.
@@ -38,27 +39,28 @@ if not error:
 print(f"Received error: {error}")
 
 
-load_dotenv()  #load GROQ API KEY from .env file
+load_dotenv()  #load GEMINI API KEY from .env file
 
-if os.getenv("GROQ_API_KEY") == None:       #get the GROQ API KEY from the environment variables
-    print("GROQ_API_KEY not found in environment variables. Please set it in the .env file.")
+if os.getenv("GEMINI_API_KEY") == None:       #get the GEMINI API KEY from the environment variables
+    print("GEMINI_API_KEY not found in environment variables. Please set it in the .env file.")
     sys.exit(1) 
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))  #initialize the GROQ client with the API key
+client = genai.Client()  #initialize the GEMINI client with the API key
 
 
 
 try:
-    fix = client.chat.completions.create(
-        messages=[
-            {"role": "system", "content": PROMPT},
-            {"role": "user", "content": f"Please provide a solution for the following error: {error}"}
-        ],
-        model=MODEL,
-        temperature=TEMPERATURE
+    fix = client.models.generate_content(
+    model=MODEL,
+        contents=f"Please provide a solution for the following error: {error}",
+        config=types.GenerateContentConfig(
+            system_instruction=PROMPT,
+            temperature=TEMPERATURE,
+            response_mime_type="application/json",
+        ),
 )
 
-    raw_output = fix.choices[0].message.content     #get the raw output from the model
+    raw_output = fix.text     #get the raw output from the model
 
 except Exception as e:
     print(f"An error occurred: {e}")

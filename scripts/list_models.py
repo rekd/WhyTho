@@ -1,8 +1,8 @@
 from dotenv import load_dotenv
-from groq import Groq
+from google import genai
 
 load_dotenv()
-client = Groq()
+client = genai.Client()
 
-for model in client.models.list().data:
-    print(model.id)
+for model in client.models.list():
+    print(model.name)
