@@ -12,7 +12,11 @@ An AI-powered CLI that explains terminal errors and suggests fixes without leavi
    pip install -r requirements.txt
    ```
 
-2. Create a `.env` file in the project root and add your [Gemini](https://aistudio.google.com/) API key:
+2. Copy `.env.example` to `.env` in the project root and add your [Gemini](https://aistudio.google.com/) API key:
+
+   ```console
+   cp .env.example .env
+   ```
 
    ```env
    GEMINI_API_KEY=your_api_key_here
