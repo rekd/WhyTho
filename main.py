@@ -34,10 +34,27 @@ if len(sys.argv) < 2:
     sys.exit(1)     #exit 1 means failed execution, 0 means success
 
 
+if sys.argv[1] in ("run", "-r"):
+    if len(sys.argv) < 3:
+        console.print("[red]Usage: python main.py run <command>[/red]")
+        sys.exit(1)
+    #run the subprocess script
+    cmd = sys.argv[2:]
+    result = subprocess.run(
+    cmd,
+    capture_output=True,
+    text=True,
+    )
 
-
-#concatenate all command-line arguments into a single error message
-error = " ".join(sys.argv[1:]).strip()
+    print("Exit code:", result.returncode)
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="")
+    error = result.stderr.strip()  #get the error message from the subprocess
+else:
+    #concatenate all command-line arguments into a single error message
+    error = " ".join(sys.argv[1:]).strip()
 
 
 if not error:
