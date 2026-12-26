@@ -2,13 +2,25 @@ import sys
 from dotenv import load_dotenv
 import os
 from groq import Groq
+import json
 
 MODEL = "allam-2-7b"  #set the model to use for generating completions
-PROMPT = '''You are a helpful assistant that provides solutions to programming errors. 
-You will be given an error message, and you should provide a solution to fix the error. 
-You will reply only in English, Explain What Broke in a Sentence Give one command that fixes it, 
-or say that the code needs editing if no command would help.No numbered lists, and no follow-up questions.
-Give Your Answer Strictly in JSON format with the following keys: "error": <the error message>, "solution": <the solution to fix the error>, "explanation": <a brief explanation of what broke and why the solution works>'''
+
+
+PROMPT = """You are a terminal error explainer. Reply in English only.
+Respond with raw JSON only. Do not include markdown, code blocks, backticks, or any text outside the JSON object.
+
+Use these exact keys:
+- "explanation": One sentence explaining what broke.
+- "command": One terminal command to fix it, or null if no command can fix it (such as when source code must be edited).
+- "reason": One sentence explaining why the fix works or what to change in the code.
+
+Example when a command fixes it:
+{"explanation": "The requests package is not installed.", "command": "pip install requests", "reason": "Installs the missing package into your Python environment."}
+
+Example when code must be edited:
+{"explanation": "You tried to add an integer and a string together.", "command": null, "reason": "Convert the integer with str() or make both values the same type in your code."}"""
+
 
 #check if an error message is provided as a command-line argument
 if len(sys.argv) < 2:
@@ -45,10 +57,21 @@ try:
         model=MODEL,
         temperature=0.2
 )
-    print(f"Suggested fix: {fix.choices[0].message.content}")
 
+    raw_output = fix.choices[0].message.content     #get the raw output from the model
 
 except Exception as e:
     print(f"An error occurred: {e}")
     sys.exit(1)
 
+try:
+    json_output = json.loads(raw_output)     #parse the JSON output from the model
+
+    print(f"Explanation: {json_output['explanation']}")
+    print(f"Command: {json_output['command']}")
+    print(f"Reason: {json_output['reason']}")
+    
+except json.JSONDecodeError:
+    print("Failed to parse JSON output from the model.")
+    print(f"Raw output: {raw_output}")
+    sys.exit(1)
