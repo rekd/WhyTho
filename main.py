@@ -47,19 +47,30 @@ if sys.argv[1] in ("run", "-r"):
             text=True,
         )
     except (FileNotFoundError, OSError) as e:
-        console.print(f"[red]Could not run command: {cmd} as {e}[/red]")
+        console.print(f"[red]Could not run command: {cmd} as{e}[/red]")
         sys.exit(1)
+
+
 
     # print("Exit code:", result.returncode)
     if result.stdout:
         print(result.stdout, end="")    #print the output from the subprocess
 
+    if result.stderr:
+        print(result.stderr, end="")    #print the error output from the subprocess
+    # error = result.stderr.strip()  #get the error message from the subprocess
+
+    error = (
+    result.stderr.strip()
+    or result.stdout.strip()
+    or f"Command failed with exit code {result.returncode}"
+    )
+    error = error[-2000:]       #truncate the error message to the last 2000 characters to avoid overwhelming the model with too much text
+
     if result.returncode == 0:
         sys.exit(0)  #exit with success if the command ran successfully
 
-    if result.stderr:
-        print(result.stderr, end="")    #print the error output from the subprocess
-    error = result.stderr.strip()  #get the error message from the subprocess
+
 else:
     #concatenate all command-line arguments into a single error message
     error = " ".join(sys.argv[1:]).strip()
