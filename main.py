@@ -92,7 +92,7 @@ def main():
     client = genai.Client()  #initialize the GEMINI client with the API key
 
 
-    with console.status("[cyan]Generating fix...[/cyan]"):
+    with console.status("[cyan]Analyzing...[/cyan]"):
         try:
             fix = client.models.generate_content(
             model=MODEL,
@@ -151,6 +151,9 @@ def main():
                 )
                 if result.returncode == 0:
                     console.print("[green]Command executed successfully.[/green]")
+                else:
+                    console.print(f"[red]Command failed with exit code {result.returncode}.[/red]")
+                    sys.exit(result.returncode)
             except Exception as e:
                 console.print(f"[red]Failed to run the command: {e}[/red]")
 
