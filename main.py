@@ -6,10 +6,11 @@ from google import genai
 from google.genai import types
 from rich import print
 from rich.console import Console
+from rich.panel import Panel
 
 console = Console()
 
-MODEL = "gemini-3.5-flash-lite"  #set the model to use for generating completions
+MODEL = "gemini-3.6-flash"  #set the model to use for generating completions
 TEMPERATURE = 0.3  #set the temperature for the model's output
 
 PROMPT = """You are a terminal error explainer. Reply in English only.
@@ -80,12 +81,38 @@ try:
     explanation = json_output.get("explanation")
     command = json_output.get("command")
     reason = json_output.get("reason")
-    print(f"Explanation: {explanation}")
-    if command and str(command).lower() != "null":
-        print(f"Command: {command}")
-    print(f"Reason: {reason}")
+    # print(f"Explanation: {explanation}")
+    # if command and str(command).lower() != "null":
+    #     print(f"Command: {command}")
+    # print(f"Reason: {reason}")
 
 except json.JSONDecodeError:
     print("Failed to parse JSON output from the model.")
     print(f"Raw output: {raw_output}")
     sys.exit(1)
+
+if command and str(command).lower() != "null":
+    body = (
+        "[bold red]Received Error[/bold red]\n"
+        f"{error}\n\n"
+        "[bold green]Explanation[/bold green]\n"
+        f"{explanation}\n\n"
+        "[bold green]Command[/bold green]\n"
+        f"{command}\n\n"
+        "[bold green]Reason[/bold green]\n"
+        f"{reason}"
+    )
+
+    console.print(Panel(body, title="monitor", border_style="cyan", padding=(1, 2)))
+body = (
+    "[bold red]Received Error[/bold red]\n"
+    f"{error}\n\n"
+    "[bold green]Explanation[/bold green]\n"
+    f"{explanation}\n\n"
+    "[bold green]Command[/bold green]\n"
+    f"{command}\n\n"
+    "[bold green]Reason[/bold green]\n"
+    f"{reason}"
+)
+
+console.print(Panel(body, title="monitor", border_style="cyan", padding=(1, 2)))
