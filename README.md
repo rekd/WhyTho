@@ -59,37 +59,21 @@ python3 -m pipx ensurepath
 
 Restart your terminal after running `ensurepath` so the updated `PATH` takes effect.
 
-### 2. Install whytho
+### 2. Clone and install whytho
 
 ```bash
 git clone https://github.com/rekd/WhyTho.git
 cd WhyTho
-pipx install .
-```
-
-If you are modifying the code locally and want changes to apply immediately:
-
-```bash
 pipx install -e .
 ```
 
-### 3. Configure your API key
+### 3. Add your API key
 
-Set `GEMINI_API_KEY` as an environment variable so `whytho` can access it from any folder.
+Copy `.env.example` to `.env` and add your Gemini API key:
 
-Windows (PowerShell):
-
-```powershell
-[Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "your_api_key_here", "User")
+```text
+GEMINI_API_KEY=your_api_key_here
 ```
-
-macOS / Linux (Bash / Zsh):
-
-```bash
-export GEMINI_API_KEY="your_api_key_here"
-```
-
-*(Restart your terminal after setting a persistent environment variable on Windows, or place `GEMINI_API_KEY=your_api_key_here` in a `.env` file in your current working directory.)*
 
 ## Usage
 
