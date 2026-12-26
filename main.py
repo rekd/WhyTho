@@ -40,17 +40,25 @@ if sys.argv[1] in ("run", "-r"):
         sys.exit(1)
     #run the subprocess script
     cmd = sys.argv[2:]
-    result = subprocess.run(
-    cmd,
-    capture_output=True,
-    text=True,
-    )
+    try:
+        result = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+        )
+    except (FileNotFoundError, OSError) as e:
+        console.print(f"[red]Could not run command: {cmd} as {e}[/red]")
+        sys.exit(1)
 
-    print("Exit code:", result.returncode)
+    # print("Exit code:", result.returncode)
     if result.stdout:
-        print(result.stdout, end="")
+        print(result.stdout, end="")    #print the output from the subprocess
+
+    if result.returncode == 0:
+        sys.exit(0)  #exit with success if the command ran successfully
+
     if result.stderr:
-        print(result.stderr, end="")
+        print(result.stderr, end="")    #print the error output from the subprocess
     error = result.stderr.strip()  #get the error message from the subprocess
 else:
     #concatenate all command-line arguments into a single error message
