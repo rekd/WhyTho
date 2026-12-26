@@ -69,7 +69,21 @@ pipx install -e .
 
 ### 3. Add your API key
 
-Copy `.env.example` to `.env` and add your Gemini API key:
+Copy `.env.example` to `.env`:
+
+macOS / Linux:
+
+```bash
+cp .env.example .env
+```
+
+Windows:
+
+```powershell
+copy .env.example .env
+```
+
+Then add your Gemini API key to `.env`:
 
 ```text
 GEMINI_API_KEY=your_api_key_here
