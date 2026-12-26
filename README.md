@@ -23,7 +23,7 @@ An AI-powered CLI that explains terminal errors and suggests fixes without leavi
 Pass an error message as an argument:
 
 ```console
-$ python main.py "ModuleNotFoundError: No module named 'requests'"
+$ python scripts/main.py "ModuleNotFoundError: No module named 'requests'"
 ```
 
 whytho prints a panel containing the received error, an explanation of what broke, a suggested fix command (if one exists), and the reason it works:
@@ -59,7 +59,7 @@ Nothing is executed unless you answer `y`.
 Run a command through whytho with `run` (or `-r`). If the command fails, its error output is sent to whytho for an explanation:
 
 ```console
-$ python main.py run python app.py
+$ python scripts/main.py run python app.py
 ```
 
 If the command succeeds, its output is printed and whytho exits with code 0.
