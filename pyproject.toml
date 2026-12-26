@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "whytho"
+version = "0.1.0"
+description = "Explain terminal errors and suggest fixes using AI."
+dependencies = [
+    "google-genai",
+    "python-dotenv",
+    "rich",
+]
+
+[project.scripts]
+whytho = "scripts.main:main"
+
+[tool.setuptools]
+packages = ["scripts"]
