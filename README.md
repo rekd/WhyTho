@@ -4,15 +4,21 @@ Your terminal said no. Ask whytho.
 
 An AI-powered CLI that explains terminal errors and suggests fixes without leaving your terminal.
 
+## Installation
+
+Clone the repository and install the package:
+
+```console
+git clone https://github.com/rekd/WhyTho.git
+cd WhyTho
+pip install .
+```
+
+This installs the `whytho` command along with its dependencies. For development, use `pip install -e .` instead so changes take effect without reinstalling.
+
 ## Setup
 
-1. Install the dependencies:
-
-   ```console
-   pip install -r requirements.txt
-   ```
-
-2. Copy `.env.example` to `.env` in the project root and add your [Gemini](https://aistudio.google.com/) API key:
+Copy `.env.example` to `.env` in the project root and add your [Gemini](https://aistudio.google.com/) API key:
 
    ```console
    cp .env.example .env
@@ -27,7 +33,7 @@ An AI-powered CLI that explains terminal errors and suggests fixes without leavi
 Pass an error message as an argument:
 
 ```console
-$ python scripts/main.py "ModuleNotFoundError: No module named 'requests'"
+$ whytho "ModuleNotFoundError: No module named 'requests'"
 ```
 
 whytho prints a panel containing the received error, an explanation of what broke, a suggested fix command (if one exists), and the reason it works:
@@ -63,7 +69,7 @@ Nothing is executed unless you answer `y`.
 Run a command through whytho with `run` (or `-r`). If the command fails, its error output is sent to whytho for an explanation:
 
 ```console
-$ python scripts/main.py run python app.py
+$ whytho run python app.py
 ```
 
 If the command succeeds, its output is printed and whytho exits with code 0.
