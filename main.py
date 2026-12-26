@@ -141,6 +141,18 @@ def main():
 
     console.print(Panel(body, title="whytho", border_style="green", padding=(1, 1)))
 
+    if command and str(command).lower() != "null":
+        run_command = input("Do you want to run the suggested command? (y/n): ").strip().lower()
+        if run_command == "y":
+            try:
+                result = subprocess.run(
+                    command,
+                    shell=True,
+                )
+                if result.returncode == 0:
+                    console.print("[green]Command executed successfully.[/green]")
+            except Exception as e:
+                console.print(f"[red]Failed to run the command: {e}[/red]")
 
 if __name__ == "__main__":
     main()
